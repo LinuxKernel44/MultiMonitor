@@ -1,0 +1,14 @@
+[Unit]
+Description=MultiMonitor agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/multimonitor-agent -config /etc/multimonitor/agent.json
+Restart=always
+RestartSec=5
+# Runs as root on purpose: it manages services, containers and power.
+NoNewPrivileges=false
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+-dontwarn org.slf4j.**
+-dontwarn io.ktor.**
+-keep class app.multimonitor.** { *; }
+-keepclassmembers class **$$serializer { *; }
+-keepattributes *Annotation*, InnerClasses
+-dontwarn java.lang.management.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
