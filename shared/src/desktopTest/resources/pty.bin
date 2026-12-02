@@ -1,0 +1,10 @@
+]3008;start=191b96b5-0e35-4273-85cb-48d6bab05bab;type=shell;machineid=278ce7a724324cc1bb40866142965e32;user=root;hostname=lea2;bootid=fe55591d-3fc3-4955-9f80-cd23ea89ee0e;pid=4124;cwd=/root\[?2004h]0;root@lea2: ~root@lea2:~# clear; printf '\033[31mREDTEXT\033[0m HELLO_%d\n' $((6*7)); ls --color=auto /etc | head -3; TERM=xterm-256color top -bn1 | head -4; 
+[?2004l]3008;start=f80c867e-0fd7-4f74-a59f-ce7f98b00dee;type=command;machineid=278ce7a724324cc1bb40866142965e32;user=root;hostname=lea2;bootid=fe55591d-3fc3-4955-9f80-cd23ea89ee0e;pid=4124;cwd=/root\[H[2J[3J[31mREDTEXT[0m HELLO_42
+ModemManager
+PackageKit
+UPower
+top - 12:08:11 up 59 min,  0 users,  load average: 0.10, 0.12, 0.09
+Tasks: 151 total,   1 running, 150 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  1.7 us,  1.7 sy,  0.0 ni, 91.5 id,  5.1 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   3281.9 total,   2173.1 free,    563.6 used,    782.2 buff/cache     
+]3008;end=f80c867e-0fd7-4f74-a59f-ce7f98b00dee;exit=success\]3008;start=191b96b5-0e35-4273-85cb-48d6bab05bab;type=shell;machineid=278ce7a724324cc1bb40866142965e32;user=root;hostname=lea2;bootid=fe55591d-3fc3-4955-9f80-cd23ea89ee0e;pid=4124;cwd=/root\[?2004h]0;root@lea2: ~root@lea2:~# 

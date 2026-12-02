@@ -8,7 +8,7 @@ Monitor and control several servers from one app, entirely over a private WireGu
 
 ## Features
 
-Live CPU, memory, disk, network, load, temperature and uptime with 24 h history held by the agent; top processes; systemd services (logs, start/stop/restart); Docker containers (logs, start/stop/restart); a root command console; reboot and power off; in-app alerts and notifications while the app is running (CPU, RAM, disk thresholds and server down).
+Live CPU, memory, disk, network, load, temperature and uptime with 24 h history held by the agent; top processes; systemd services (logs, start/stop/restart); Docker containers (logs, start/stop/restart); a full interactive root terminal (PTY over WebSocket, 256-color/truecolor, vim/htop/tmux, scrollback, extra-keys bar for touch screens); reboot and power off; in-app alerts and notifications while the app is running (CPU, RAM, disk thresholds and server down).
 
 ## Security model
 
@@ -36,6 +36,7 @@ Settings → Add server: name, WireGuard IP, port (default 7788), token. Bring t
 ./gradlew :androidApp:assembleRelease      # needs keystore.properties (git-ignored) for signing
 ./gradlew :desktopApp:run                  # run on desktop
 ./gradlew :desktopApp:packageReleaseDeb    # .deb (Msi on Windows, Dmg on macOS)
+WINJDK=/path/to/windows-jdk-21 packaging/windows/build-windows.sh   # Windows bundle from Linux (portable ZIP, plus setup .exe if makensis is installed)
 ```
 
 Releases are built and signed locally and published on the GitHub Releases page; there is no CI.

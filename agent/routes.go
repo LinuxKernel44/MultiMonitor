@@ -18,6 +18,7 @@ import (
 var nameRe = regexp.MustCompile(`^[A-Za-z0-9_.@:\-]{1,128}$`)
 
 func registerRoutes(mux *http.ServeMux, s *sampler) {
+	mux.HandleFunc("GET /v1/term", handleTerm)
 	mux.HandleFunc("GET /v1/info", func(w http.ResponseWriter, r *http.Request) {
 		host, _ := os.Hostname()
 		writeJSON(w, 200, map[string]any{

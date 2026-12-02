@@ -9,3 +9,4 @@ keystore.properties
 .idea/
 *.iml
 dist/
+packaging/windows/bundle/

@@ -105,16 +105,16 @@ private fun MetricRow(label: String, pct: Double, text: String) {
 }
 
 @Composable
-fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, enabled: Boolean = true) {
+fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, enabled: Boolean = true, compact: Boolean = false) {
     GlassCard(modifier.clickable(enabled = enabled, onClick = onClick), corner = 24.dp, tint = tint) {
-        Text(text, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), fontWeight = FontWeight.Medium,
+        Text(text, Modifier.padding(horizontal = if (compact) 4.dp else 16.dp, vertical = if (compact) 8.dp else 10.dp).then(if (compact) Modifier.fillMaxWidth() else Modifier), textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null, fontWeight = FontWeight.Medium,
             color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
     }
 }
 
 // ───────────────────────── Server detail ─────────────────────────
 
-private val tabs = listOf("Overview", "Services", "Docker", "Console")
+private val tabs = listOf("Overview", "Services", "Docker", "Terminal")
 
 @Composable
 fun ServerDetail(state: ServerState, repo: Repository, onBack: () -> Unit) {
@@ -138,7 +138,7 @@ fun ServerDetail(state: ServerState, repo: Repository, onBack: () -> Unit) {
             0 -> Overview(state, repo)
             1 -> ServicesTab(state, repo)
             2 -> DockerTab(state, repo)
-            3 -> ConsoleTab(state, repo)
+            3 -> TerminalTab(state.config.id, state.config.name, repo)
         }
     }
 }
@@ -175,6 +175,7 @@ private fun Overview(s: ServerState, repo: Repository) {
                 if (p.swapTotal > 0) MetricRow("Swap", p.swapUsed * 100.0 / p.swapTotal, "${bytes(p.swapUsed)} / ${bytes(p.swapTotal)}")
             }
         }
+        PowerCard(s, repo)
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text("Top processes", fontWeight = FontWeight.SemiBold)
@@ -286,35 +287,12 @@ private fun LogDialog(title: String, text: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun ConsoleTab(s: ServerState, repo: Repository) {
+private fun PowerCard(s: ServerState, repo: Repository) {
     val scope = rememberCoroutineScope()
-    var cmd by remember { mutableStateOf("") }
-    var out by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<String?>(null) }
-    fun runCmd() {
-        val c = cmd.trim(); if (c.isEmpty() || busy) return
-        busy = true; out += "\$ $c\n"; cmd = ""
-        scope.launch {
-            val r = runCatching { repo.client(s.config.id)!!.exec(c) }
-            out += r.fold({ it.stdout + it.stderr + (if (it.exitCode != 0) "[exit ${it.exitCode}${if (it.timedOut) ", timed out" else ""}]\n" else "") }, { "error: ${it.message}\n" })
-            busy = false
-        }
-    }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlassCard(Modifier.fillMaxWidth().weight(1f)) {
-            SelectionContainer {
-                Column(Modifier.padding(12.dp).verticalScroll(rememberScrollState(), reverseScrolling = true)) {
-                    Text(out.ifEmpty { "Runs commands as root on ${s.config.name} through the agent." }, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(cmd, { cmd = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("command") })
-            GlassButton(if (busy) "…" else "Run", { runCmd() }, enabled = !busy)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-            GlassButton("Clear", { out = "" })
+    GlassCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Power", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
             GlassButton("Reboot", { confirm = "reboot" }, tint = Amber)
             GlassButton("Power off", { confirm = "poweroff" }, tint = Red)
         }
@@ -365,7 +343,7 @@ fun SettingsScreen(repo: Repository, onBack: () -> Unit) {
         StepperRow("CPU alert", "${settings.thresholds.cpu}%", { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(cpu = (it.thresholds.cpu - 5).coerceAtLeast(10))) } }, { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(cpu = (it.thresholds.cpu + 5).coerceAtMost(100))) } })
         StepperRow("RAM alert", "${settings.thresholds.mem}%", { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(mem = (it.thresholds.mem - 5).coerceAtLeast(10))) } }, { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(mem = (it.thresholds.mem + 5).coerceAtMost(100))) } })
         StepperRow("Disk alert", "${settings.thresholds.disk}%", { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(disk = (it.thresholds.disk - 5).coerceAtLeast(10))) } }, { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(disk = (it.thresholds.disk + 5).coerceAtMost(100))) } })
-        Text("MultiMonitor 0.1.0 · MIT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("MultiMonitor 0.2.0 · MIT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     editing?.let { cfg ->
         ServerEditDialog(cfg, exists = settings.servers.any { it.id == cfg.id }, onDismiss = { editing = null },

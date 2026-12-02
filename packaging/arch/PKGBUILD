@@ -1,12 +1,12 @@
 # Maintainer: LinuxKernel44
 pkgname=multimonitor-bin
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Monitor and control your servers over WireGuard"
 arch=('x86_64')
 url="https://github.com/LinuxKernel44/MultiMonitor"
 license=('MIT')
-depends=('java-runtime>=17')
+depends=()
 options=('!strip')
 source=("multimonitor_${pkgver}_amd64.deb::${url}/releases/download/v${pkgver}/multimonitor_${pkgver}_amd64.deb")
 sha256sums=('SKIP')

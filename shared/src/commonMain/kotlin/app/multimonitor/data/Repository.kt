@@ -53,6 +53,9 @@ class Repository(private val storage: Storage, private val notifier: Notifier) {
         return clients.getOrPut(serverId) { AgentClient(cfg, http) }
     }
 
+    fun terminalSession(serverId: String): app.multimonitor.term.TerminalSession? =
+        _settings.value.servers.firstOrNull { it.id == serverId }?.let { app.multimonitor.term.TerminalSession(it, http) }
+
     fun start() = restart()
 
     private fun restart() {
