@@ -20,7 +20,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.AppImage)
             packageName = "multimonitor"
-            packageVersion = "0.2.0"
+            packageVersion = "0.2.1"
             description = "Monitor and control your servers over WireGuard"
             vendor = "LinuxKernel44"
             linux { debMaintainer = "linuxkernel44@users.noreply.github.com"; menuGroup = "Network"; appCategory = "Network" }

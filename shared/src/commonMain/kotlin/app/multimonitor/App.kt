@@ -37,12 +37,14 @@ fun MultiMonitorApp(repo: Repository, onBackHandler: (@Composable (enabled: Bool
         GlassScaffold(liquid, dark) {
             val order = settings.servers.map { it.id }
             val list = order.mapNotNull { states[it] }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             Box0(Modifier.fillMaxSize().safeDrawingPadding()) {
                 when (val s = screen) {
                     Screen.Home -> Dashboard(list, alerts, { screen = Screen.Detail(it) }, { screen = Screen.Settings })
                     is Screen.Detail -> states[s.id]?.let { ServerDetail(it, repo) { screen = Screen.Home } } ?: run { screen = Screen.Home }
                     Screen.Settings -> SettingsScreen(repo) { screen = Screen.Home }
                 }
+            }
             }
         }
     }

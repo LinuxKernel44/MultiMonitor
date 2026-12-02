@@ -1,7 +1,7 @@
 ; MultiMonitor per-user installer (no admin rights needed). Build with: makensis installer.nsi
 Unicode true
 !define APP "MultiMonitor"
-!define VERSION "0.2.0"
+!define VERSION "0.2.1"
 Name "${APP}"
 OutFile "MultiMonitor-${VERSION}-windows-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"

@@ -11,5 +11,5 @@ cp -r "$ROOT/desktopApp/build/win/lib" "$B/lib"
 zip -qd "$B"/lib/*skiko-awt-runtime-all*.jar 'libskiko-linux*' 'libskiko-macos*' 'skiko-windows-arm64*' || true
 jlink --module-path "$WINJDK/jmods" --add-modules java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,java.xml,jdk.unsupported,jdk.crypto.ec,jdk.zipfs --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output "$B/runtime"
 cp "$ROOT/packaging/windows/MultiMonitor.vbs" "$ROOT/packaging/windows/multimonitor.ico" "$B/"; cp "$ROOT/LICENSE" "$B/LICENSE.txt"
-(cd "$ROOT/packaging/windows/bundle" && zip -qr "$OUT/MultiMonitor-0.2.0-windows-x64-portable.zip" MultiMonitor)
+(cd "$ROOT/packaging/windows/bundle" && zip -qr "$OUT/MultiMonitor-0.2.1-windows-x64-portable.zip" MultiMonitor)
 if command -v makensis >/dev/null; then (cd "$ROOT/packaging/windows" && makensis installer.nsi && mv MultiMonitor-*-setup.exe "$OUT/"); else echo "makensis not found: portable ZIP only"; fi

@@ -107,7 +107,7 @@ private fun MetricRow(label: String, pct: Double, text: String) {
 @Composable
 fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, enabled: Boolean = true, compact: Boolean = false) {
     GlassCard(modifier.clickable(enabled = enabled, onClick = onClick), corner = 24.dp, tint = tint) {
-        Text(text, Modifier.padding(horizontal = if (compact) 4.dp else 16.dp, vertical = if (compact) 8.dp else 10.dp).then(if (compact) Modifier.fillMaxWidth() else Modifier), textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null, fontWeight = FontWeight.Medium,
+        Text(text, Modifier.padding(horizontal = if (compact) 4.dp else 16.dp, vertical = if (compact) 8.dp else 10.dp).then(if (compact) Modifier.fillMaxWidth() else Modifier), textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, fontSize = if (compact) 12.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
             color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
     }
 }
@@ -130,7 +130,7 @@ fun ServerDetail(state: ServerState, repo: Repository, onBack: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tabs.forEachIndexed { i, t ->
-                GlassButton(t, { tab = i }, Modifier.weight(1f), tint = if (i == tab) Blue else Color.Unspecified)
+                GlassButton(t, { tab = i }, Modifier.weight(1f), tint = if (i == tab) Blue else Color.Unspecified, compact = true)
             }
         }
         if (!state.online) Text(state.error ?: "Offline", color = Red, modifier = Modifier.padding(bottom = 8.dp))
@@ -343,7 +343,7 @@ fun SettingsScreen(repo: Repository, onBack: () -> Unit) {
         StepperRow("CPU alert", "${settings.thresholds.cpu}%", { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(cpu = (it.thresholds.cpu - 5).coerceAtLeast(10))) } }, { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(cpu = (it.thresholds.cpu + 5).coerceAtMost(100))) } })
         StepperRow("RAM alert", "${settings.thresholds.mem}%", { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(mem = (it.thresholds.mem - 5).coerceAtLeast(10))) } }, { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(mem = (it.thresholds.mem + 5).coerceAtMost(100))) } })
         StepperRow("Disk alert", "${settings.thresholds.disk}%", { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(disk = (it.thresholds.disk - 5).coerceAtLeast(10))) } }, { repo.updateSettings { it.copy(thresholds = it.thresholds.copy(disk = (it.thresholds.disk + 5).coerceAtMost(100))) } })
-        Text("MultiMonitor 0.2.0 · MIT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("MultiMonitor 0.2.1 · MIT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     editing?.let { cfg ->
         ServerEditDialog(cfg, exists = settings.servers.any { it.id == cfg.id }, onDismiss = { editing = null },

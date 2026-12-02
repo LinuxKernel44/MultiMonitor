@@ -88,9 +88,10 @@ fun TerminalTab(serverId: String, serverName: String, repo: Repository) {
         val style = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = DefaultFg) }
         val cell = remember(style) { measurer.measure("W", style).size }
         var field by remember { mutableStateOf(TextFieldValue(" ", TextRange(1))) }
+        val lastText = remember { arrayOf(" ") }
 
         GlassCard(Modifier.fillMaxWidth().weight(1f).clickable { focus.requestFocus(); keyboard?.show() }, corner = 16.dp) {
-            BoxWithConstraints(Modifier.fillMaxSize().background(DefaultBg.copy(alpha = 0.92f))) {
+            BoxWithConstraints(Modifier.fillMaxSize().background(DefaultBg.copy(alpha = 0.92f)).padding(horizontal = 8.dp, vertical = 6.dp)) {
                 val cols = (constraints.maxWidth / cell.width).coerceAtLeast(20)
                 val rows = (constraints.maxHeight / cell.height).coerceAtLeast(5)
                 LaunchedEffect(session, cols, rows) { session.resize(cols, rows); tick++ }
@@ -131,9 +132,14 @@ fun TerminalTab(serverId: String, serverName: String, repo: Repository) {
                 BasicTextField(
                     value = field,
                     onValueChange = { v ->
-                        val t = v.text
-                        if (t.isEmpty()) send("\u007f") else if (t.length > 1) typed(t.drop(1))
-                        field = TextFieldValue(" ", TextRange(1))
+                        // Diff against what we already forwarded: fast input can arrive before recomposition.
+                        val t = v.text; val prev = lastText[0]
+                        var p = 0
+                        while (p < prev.length && p < t.length && prev[p] == t[p]) p++
+                        repeat(prev.length - p) { send("\u007f") }
+                        if (t.length > p) typed(t.substring(p))
+                        if (t.isEmpty() || t.length > 32) { lastText[0] = " "; field = TextFieldValue(" ", TextRange(1)) }
+                        else { lastText[0] = t; field = TextFieldValue(t, TextRange(t.length)) }
                     },
                     modifier = Modifier.size(1.dp).alpha(0f).focusRequester(focus).onPreviewKeyEvent { e ->
                         if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
