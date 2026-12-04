@@ -86,14 +86,19 @@ fun TerminalTab(serverId: String, serverName: String, repo: Repository) {
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
         val style = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = DefaultFg) }
-        val cell = remember(style) { measurer.measure("W", style).size }
+        // Cell size from a long run, so it matches the real glyph advance used when drawing text runs
+        // (a single "W" can measure wider on some devices/fonts and then the cursor drifts away from the text).
+        val cell = remember(style) {
+            val m = measurer.measure("0123456789".repeat(8), style)
+            androidx.compose.ui.geometry.Size(m.size.width / 80f, m.size.height.toFloat())
+        }
         var field by remember { mutableStateOf(TextFieldValue(" ", TextRange(1))) }
         val lastText = remember { arrayOf(" ") }
 
         GlassCard(Modifier.fillMaxWidth().weight(1f).clickable { focus.requestFocus(); keyboard?.show() }, corner = 16.dp) {
             BoxWithConstraints(Modifier.fillMaxSize().background(DefaultBg.copy(alpha = 0.92f)).padding(horizontal = 8.dp, vertical = 6.dp)) {
-                val cols = (constraints.maxWidth / cell.width).coerceAtLeast(20)
-                val rows = (constraints.maxHeight / cell.height).coerceAtLeast(5)
+                val cols = (constraints.maxWidth / cell.width).toInt().coerceAtLeast(20)
+                val rows = (constraints.maxHeight / cell.height).toInt().coerceAtLeast(5)
                 LaunchedEffect(session, cols, rows) { session.resize(cols, rows); tick++ }
                 val em = session.emulator
                 val scrollState = rememberScrollableState { d ->
@@ -113,8 +118,8 @@ fun TerminalTab(serverId: String, serverName: String, repo: Repository) {
                             while (x2 < minOf(em.cols, cols) && line.fg[x2] == fg && line.bg[x2] == bg && line.at[x2] == at) x2++
                             val fgC = palette(if (inv) bg else fg, if (inv) DefaultBg else DefaultFg).let { if (at and A_DIM != 0) it.copy(alpha = 0.6f) else it }
                             val bgC = if (inv) palette(fg, DefaultFg) else if (bg == -1) null else palette(bg, DefaultBg)
-                            val px = x * cell.width.toFloat(); val py = y * cell.height.toFloat()
-                            bgC?.let { drawRect(it, Offset(px, py), Size((x2 - x) * cell.width.toFloat(), cell.height.toFloat())) }
+                            val px = x * cell.width; val py = y * cell.height
+                            bgC?.let { drawRect(it, Offset(px, py), Size((x2 - x) * cell.width, cell.height)) }
                             val sb = StringBuilder(); for (i in x until x2) sb.appendCodePointCompat(line.ch[i])
                             val txt = sb.toString()
                             if (txt.isNotBlank() || at and A_UNDERLINE != 0) {
@@ -126,7 +131,7 @@ fun TerminalTab(serverId: String, serverName: String, repo: Repository) {
                             x = x2
                         }
                     }
-                    if (off == 0 && em.cursorVisible) drawRect(DefaultFg.copy(alpha = 0.55f), Offset(em.cx * cell.width.toFloat(), em.cy * cell.height.toFloat()), Size(cell.width.toFloat(), cell.height.toFloat()))
+                    if (off == 0 && em.cursorVisible) drawRect(DefaultFg.copy(alpha = 0.55f), Offset(em.cx * cell.width, em.cy * cell.height), Size(cell.width, cell.height))
                 }
                 // Hidden text field that receives the soft/hard keyboard.
                 BasicTextField(

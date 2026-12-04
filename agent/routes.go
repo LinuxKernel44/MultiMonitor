@@ -169,9 +169,10 @@ func registerRoutes(mux *http.ServeMux, s *sampler) {
 		writeJSON(w, 200, map[string]any{"stdout": so.String(), "stderr": se.String(), "exitCode": code, "timedOut": ctx.Err() == context.DeadlineExceeded})
 	})
 
+	// Only reboot is exposed. There is deliberately no power-off endpoint.
 	mux.HandleFunc("POST /v1/power/{action}", func(w http.ResponseWriter, r *http.Request) {
 		a := r.PathValue("action")
-		if !oneOf(a, "reboot", "poweroff") {
+		if a != "reboot" {
 			writeJSON(w, 400, map[string]string{"error": "bad request"})
 			return
 		}

@@ -9,7 +9,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -289,21 +291,36 @@ private fun LogDialog(title: String, text: String, onClose: () -> Unit) {
 @Composable
 private fun PowerCard(s: ServerState, repo: Repository) {
     val scope = rememberCoroutineScope()
-    var confirm by remember { mutableStateOf<String?>(null) }
+    var confirming by remember { mutableStateOf(false) }
     GlassCard(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Power", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            GlassButton("Reboot", { confirm = "reboot" }, tint = Amber)
-            GlassButton("Power off", { confirm = "poweroff" }, tint = Red)
+            GlassButton("Reboot", { confirming = true }, tint = Amber)
         }
     }
-    confirm?.let { a ->
+    if (confirming) {
+        val code = remember { (10..99).random().toString() }
+        var typed by remember { mutableStateOf("") }
         AlertDialog(
-            onDismissRequest = { confirm = null },
-            title = { Text(if (a == "reboot") "Reboot ${s.config.name}?" else "Power off ${s.config.name}?") },
-            text = { Text("This acts immediately on the server.") },
-            confirmButton = { TextButton({ confirm = null; scope.launch { runCatching { repo.client(s.config.id)?.power(a) } } }) { Text("Confirm") } },
-            dismissButton = { TextButton({ confirm = null }) { Text("Cancel") } },
+            onDismissRequest = { confirming = false },
+            title = { Text("Reboot ${s.config.name}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("This reboots the server immediately. Type the code $code to confirm.")
+                    OutlinedTextField(
+                        typed, { typed = it.filter(Char::isDigit).take(2) },
+                        singleLine = true, label = { Text("Code: $code") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { confirming = false; scope.launch { runCatching { repo.client(s.config.id)?.power("reboot") } } },
+                    enabled = typed == code,
+                ) { Text("Reboot") }
+            },
+            dismissButton = { TextButton({ confirming = false }) { Text("Cancel") } },
         )
     }
 }

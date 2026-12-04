@@ -44,4 +44,11 @@ class EmulatorTest {
         val b = "€".encodeToByteArray(); e.write(byteArrayOf(b[0])); e.write(b.copyOfRange(1, 3))
         assertTrue(text(e).contains("€"))
     }
+
+    @Test fun osc3008WithStTerminator() {
+        val e = TerminalEmulator(40, 5)
+        e.write("\u001B]3008;start=abc;type=shell;user=root;cwd=/root\u001B\\root@lea:~# ".encodeToByteArray())
+        assertEquals("root@lea:~#", text(e).lines()[0])
+        assertEquals(12, e.cx)
+    }
 }

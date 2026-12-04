@@ -8,7 +8,7 @@ Monitor and control several servers from one app, entirely over a private WireGu
 
 ## Features
 
-Live CPU, memory, disk, network, load, temperature and uptime with 24 h history held by the agent; top processes; systemd services (logs, start/stop/restart); Docker containers (logs, start/stop/restart); a full interactive root terminal (PTY over WebSocket, 256-color/truecolor, vim/htop/tmux, scrollback, extra-keys bar for touch screens); reboot and power off; in-app alerts and notifications while the app is running (CPU, RAM, disk thresholds and server down).
+Live CPU, memory, disk, network, load, temperature and uptime with 24 h history held by the agent; top processes; systemd services (logs, start/stop/restart); Docker containers (logs, start/stop/restart); a full interactive root terminal (PTY over WebSocket, 256-color/truecolor, vim/htop/tmux, scrollback, extra-keys bar for touch screens); reboot (confirmed with a random 2-digit code; there is no power-off); in-app alerts and notifications while the app is running (CPU, RAM, disk thresholds and server down).
 
 ## Security model
 
