@@ -34,7 +34,7 @@ fun MultiMonitorApp(repo: Repository, onBackHandler: (@Composable (enabled: Bool
     onBackHandler?.invoke(screen != Screen.Home) { screen = Screen.Home }
 
     MaterialTheme(colorScheme = if (dark) Dark else Light) {
-        GlassScaffold(liquid, dark) {
+        GlassScaffold(liquid, dark, Scene.of(settings.background)) {
             val order = settings.servers.map { it.id }
             val list = order.mapNotNull { states[it] }
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface) {

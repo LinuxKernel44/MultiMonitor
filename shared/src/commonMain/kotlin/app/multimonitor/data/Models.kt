@@ -18,6 +18,7 @@ data class Thresholds(val cpu: Int = 90, val mem: Int = 90, val disk: Int = 90)
 data class AppSettings(
     val servers: List<ServerConfig> = emptyList(),
     val liquidGlass: Boolean = true,
+    val background: String = "mountains",
     val refreshSeconds: Int = 5,
     val thresholds: Thresholds = Thresholds(),
     val notifications: Boolean = true,

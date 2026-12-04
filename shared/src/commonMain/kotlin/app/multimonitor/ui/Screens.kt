@@ -1,6 +1,11 @@
 package app.multimonitor.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
@@ -353,6 +358,22 @@ fun SettingsScreen(repo: Repository, onBack: () -> Unit) {
         SectionTitle("Appearance")
         SwitchRow("Liquid Glass", if (com.kyant.backdrop.isRuntimeShaderSupported()) "Refractive glass cards. Turn off for the classic look." else "Not supported on this Android version; classic look is used.",
             settings.liquidGlass && com.kyant.backdrop.isRuntimeShaderSupported(), com.kyant.backdrop.isRuntimeShaderSupported()) { v -> repo.updateSettings { it.copy(liquidGlass = v) } }
+
+        Text("Background", fontWeight = FontWeight.SemiBold)
+        val darkTheme = MaterialTheme.colorScheme.background.red < 0.5f
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Scene.entries.forEach { sc ->
+                val selected = Scene.of(settings.background) == sc
+                Column(Modifier.clickable { repo.updateSettings { it.copy(background = sc.id) } }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(width = 108.dp, height = 140.dp).clip(RoundedCornerShape(16.dp))
+                            .drawBehind { drawScene(sc, darkTheme) }
+                            .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(16.dp)),
+                    )
+                    Text(sc.title, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                }
+            }
+        }
 
         SectionTitle("Refresh & alerts")
         StepperRow("Refresh every", "${settings.refreshSeconds} s", { repo.updateSettings { it.copy(refreshSeconds = (it.refreshSeconds - 1).coerceAtLeast(2)) } }, { repo.updateSettings { it.copy(refreshSeconds = (it.refreshSeconds + 1).coerceAtMost(60)) } })

@@ -30,22 +30,10 @@ import com.kyant.shapes.RoundedRectangle
 /** Backdrop to refract, or null when the classic (flat) rendering is active. */
 val LocalGlassBackdrop = compositionLocalOf<Backdrop?> { null }
 
-/** Page background; in glass mode it also records the layer that glass cards refract. */
+/** Page background (a natural scene painted in code); in glass mode it also records the layer that glass cards refract. */
 @Composable
-fun GlassScaffold(liquid: Boolean, dark: Boolean, content: @Composable BoxScope.() -> Unit) {
-    val bg = Modifier.fillMaxSize().drawBehind {
-        if (dark) {
-            drawRect(Brush.linearGradient(listOf(Color(0xFF0B1020), Color(0xFF141B34), Color(0xFF0E2A2E)), Offset.Zero, Offset(size.width, size.height)))
-            drawCircle(Color(0x663D5AFE), size.minDimension * 0.55f, Offset(size.width * 0.15f, size.height * 0.2f))
-            drawCircle(Color(0x5500BFA5), size.minDimension * 0.5f, Offset(size.width * 0.9f, size.height * 0.55f))
-            drawCircle(Color(0x44FF4081), size.minDimension * 0.45f, Offset(size.width * 0.3f, size.height * 0.95f))
-        } else {
-            drawRect(Brush.linearGradient(listOf(Color(0xFFEAF0FF), Color(0xFFF6EEFF), Color(0xFFE6F7F4)), Offset.Zero, Offset(size.width, size.height)))
-            drawCircle(Color(0x553D5AFE), size.minDimension * 0.55f, Offset(size.width * 0.15f, size.height * 0.2f))
-            drawCircle(Color(0x4400BFA5), size.minDimension * 0.5f, Offset(size.width * 0.9f, size.height * 0.55f))
-            drawCircle(Color(0x33FF4081), size.minDimension * 0.45f, Offset(size.width * 0.3f, size.height * 0.95f))
-        }
-    }
+fun GlassScaffold(liquid: Boolean, dark: Boolean, scene: Scene, content: @Composable BoxScope.() -> Unit) {
+    val bg = Modifier.fillMaxSize().drawBehind { drawScene(scene, dark) }
     if (liquid) {
         val backdrop = rememberLayerBackdrop()
         Box(Modifier.fillMaxSize()) {
@@ -53,7 +41,7 @@ fun GlassScaffold(liquid: Boolean, dark: Boolean, content: @Composable BoxScope.
             CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { Box(Modifier.fillMaxSize(), content = content) }
         }
     } else {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), content = content)
+        Box(bg, content = content)
     }
 }
 
