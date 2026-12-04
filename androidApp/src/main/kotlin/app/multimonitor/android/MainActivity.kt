@@ -17,7 +17,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        // Android 17+ gates RFC1918 destinations (our 10.0.0.x WireGuard addresses) behind this permission.
+        val wanted = buildList {
+            if (Build.VERSION.SDK_INT >= 33) add(android.Manifest.permission.POST_NOTIFICATIONS)
+            if (Build.VERSION.SDK_INT >= 37) add("android.permission.ACCESS_LOCAL_NETWORK")
+        }
+        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), 1)
         repo = Repository(Storage(applicationContext), Notifier(applicationContext))
         setContent { MultiMonitorApp(repo) { enabled, onBack -> BackHandler(enabled, onBack) } }
     }
