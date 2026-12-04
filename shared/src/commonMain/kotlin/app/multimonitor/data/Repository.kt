@@ -34,6 +34,8 @@ class Repository(private val storage: Storage, private val notifier: Notifier) {
 
     private val notified = HashSet<String>()
     private var job: Job? = null
+    private var started = false
+    private val failures = HashMap<String, Int>()
 
     private fun loadSettings(): AppSettings {
         storage.get("settings")?.let { runCatching { return AppJson.decodeFromString<AppSettings>(it) } }
@@ -56,7 +58,13 @@ class Repository(private val storage: Storage, private val notifier: Notifier) {
     fun terminalSession(serverId: String): app.multimonitor.term.TerminalSession? =
         _settings.value.servers.firstOrNull { it.id == serverId }?.let { app.multimonitor.term.TerminalSession(it, http) }
 
-    fun start() = restart()
+    fun start() { started = true; restart() }
+
+    /** Stop polling (the Android app calls this when it leaves the foreground: no background alerts). */
+    fun pause() { job?.cancel(); job = null }
+
+    /** Resume after [pause]; failure counters are reset so a stale background period never raises alerts. */
+    fun resume() { if (started && job == null) { failures.clear(); notified.clear(); restart() } }
 
     private fun restart() {
         job?.cancel()
@@ -83,8 +91,12 @@ class Repository(private val storage: Storage, private val notifier: Notifier) {
             val hist = if (cur == null || cur.history.isEmpty()) c.history(System.currentTimeMillis() / 1000 - 3 * 3600) else cur.history
             val now = c.metrics()
             val merged = (hist + now).distinctBy { it.t }.takeLast(2000)
+            failures[s.id] = 0
             put(s.id) { it.copy(info = info, latest = now, history = merged, online = true, error = null, lastUpdate = System.currentTimeMillis()) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
+            failures[s.id] = (failures[s.id] ?: 0) + 1
             put(s.id) { it.copy(online = false, error = e.message ?: e::class.simpleName) }
         }
     }
@@ -97,7 +109,8 @@ class Repository(private val storage: Storage, private val notifier: Notifier) {
         val out = ArrayList<Alert>()
         for (st in _states.value.values) {
             val n = st.config.name
-            if (!st.online) { out += Alert(n, "down", "$n is unreachable"); continue }
+            // Only report "unreachable" after 3 consecutive failed polls, so a blip never notifies.
+            if (!st.online) { if ((failures[st.config.id] ?: 0) >= 3) out += Alert(n, "down", "$n is unreachable"); continue }
             val p = st.latest ?: continue
             if (p.cpu >= th.cpu) out += Alert(n, "cpu", "$n CPU at ${p.cpu.toInt()}%")
             if (p.memPct >= th.mem) out += Alert(n, "mem", "$n memory at ${p.memPct.toInt()}%")

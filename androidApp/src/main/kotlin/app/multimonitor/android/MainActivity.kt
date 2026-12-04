@@ -26,4 +26,8 @@ class MainActivity : ComponentActivity() {
         repo = Repository(Storage(applicationContext), Notifier(applicationContext))
         setContent { MultiMonitorApp(repo) { enabled, onBack -> BackHandler(enabled, onBack) } }
     }
+
+    // No background monitoring: polling (and therefore notifications) only runs while the app is visible.
+    override fun onStart() { super.onStart(); if (::repo.isInitialized) repo.resume() }
+    override fun onStop() { if (::repo.isInitialized) repo.pause(); super.onStop() }
 }
